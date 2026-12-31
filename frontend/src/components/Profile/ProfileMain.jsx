@@ -103,7 +103,7 @@ export default function ProfileMain() {
     try {
       await deleteUser(user.id);
       logoutUser();
-      window.location.href = "/connexion";
+      window.location.href = `${import.meta.env.BASE_URL}connexion`;
     } catch {
       showToast("Erreur lors de la suppression.", "error");
     }

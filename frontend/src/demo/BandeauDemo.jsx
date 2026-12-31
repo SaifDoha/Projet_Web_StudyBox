@@ -1,0 +1,24 @@
+import { useState } from "react";
+
+const style = {
+  position: "fixed", right: 16, bottom: 16, zIndex: 40, maxWidth: 300, padding: "12px 14px",
+  borderRadius: 12, font: "400 13px/1.45 system-ui, sans-serif", color: "#e2e8f0", background: "#1e293b",
+};
+
+export default function BandeauDemo() {
+  const [visible, setVisible] = useState(true);
+  if (!visible) return null;
+
+  return (
+    <div role="note" style={style}>
+      Version de démonstration : les données sont fictives et restent dans votre navigateur.
+      <div style={{ display: "flex", gap: 16, marginTop: 8, alignItems: "center" }}>
+        <a href="https://github.com/SaifDoha/Projet_Web_StudyBox" style={{ color: "#93c5fd" }}>Voir le code</a>
+        <button type="button" onClick={() => setVisible(false)}
+          style={{ marginLeft: "auto", border: 0, background: "none", color: "inherit", cursor: "pointer", font: "inherit" }}>
+          Fermer
+        </button>
+      </div>
+    </div>
+  );
+}

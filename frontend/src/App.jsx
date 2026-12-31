@@ -15,7 +15,7 @@ import StudyTimer from "./components/Timer/StudyTimer";
  
 export default function App() {
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/inscription" element={<Inscription />} />
@@ -34,7 +34,7 @@ export default function App() {
           <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",flexDirection:"column",gap:12}}>
             <span style={{fontSize:48}}>🔍</span>
             <h2 style={{color:"#1e293b"}}>Page non trouvée</h2>
-            <a href="/" style={{color:"#3b82f6",fontSize:14}}>Retour à l'accueil</a>
+            <a href={import.meta.env.BASE_URL} style={{color:"#3b82f6",fontSize:14}}>Retour à l'accueil</a>
           </div>
         } />
       </Routes>
