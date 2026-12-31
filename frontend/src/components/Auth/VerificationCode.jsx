@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Message from "./Message";
@@ -85,7 +86,7 @@ export default function VerificationCode({ email }) {
     setLoading(true);
 
     try {
-      await fetch("http://localhost:3000/auth/renvoyer-code", {
+      await fetch(`${BASE_URL}/auth/renvoyer-code`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -116,7 +117,7 @@ export default function VerificationCode({ email }) {
     setVerifying(true);
 
     try {
-      const res = await fetch("http://localhost:3000/auth/verify-code", {
+      const res = await fetch(`${BASE_URL}/auth/verify-code`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, code: code.join("") }),

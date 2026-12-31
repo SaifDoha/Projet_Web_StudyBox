@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import { useState } from "react";
 import "../../Styles/Inscription.css";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +24,7 @@ export default function Newpassword() {
     }
 
     try {
-      const response = await fetch("http://localhost:3000/auth/changer-password", {
+      const response = await fetch(`${BASE_URL}/auth/changer-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password, confirmation }),

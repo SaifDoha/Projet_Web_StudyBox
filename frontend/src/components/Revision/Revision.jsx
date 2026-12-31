@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import { useState, useEffect, useCallback, useRef } from "react";
 import SideBar from "../SideBar";
 import { getCurrentUser, getModules } from "../../api/api";
@@ -12,7 +13,7 @@ import ActiveRevisionMode from "./ActiveRevisionMode";
 import SessionControls    from "./SessionControls";
 import ModuleSelector     from "./ModuleSelector";
 
-const API_BACK = "http://localhost:3000";
+const API_BACK = BASE_URL;
 
 function MiniTimer({ running, secondsLeft, totalSec, onToggle, onReset }) {
   const pct = totalSec > 0 ? (1 - secondsLeft / totalSec) * 100 : 0;

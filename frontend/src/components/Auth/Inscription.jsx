@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import "../../Styles/Inscription.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -15,7 +16,7 @@ const navigate=useNavigate();
   setLoading(true); 
    await new Promise((resolve) => setTimeout(resolve, 2000));
    const response=await fetch(
-    "http://localhost:3000/auth/register",{
+    `${BASE_URL}/auth/register`,{
       method:'POST',
       headers:{
          "Content-Type": "application/json"

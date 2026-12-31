@@ -1,4 +1,5 @@
-export const API = "http://localhost:3000";
+import { BASE_URL } from "../../api/api";
+export const API = BASE_URL;
 
 export const MODULE_COLORS = [
   "#3b82f6","#8b5cf6","#10b981","#f59e0b","#ef4444",

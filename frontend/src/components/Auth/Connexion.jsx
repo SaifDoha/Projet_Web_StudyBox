@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import { useState } from "react";
 import "../../Styles/Inscription.css";
 import { useNavigate } from "react-router-dom";
@@ -19,7 +20,7 @@ export default function Connexion() {
         setTimeout(resolve, 2000)
       );
       const response = await fetch(
-        "http://localhost:3000/auth/login",
+        `${BASE_URL}/auth/login`,
         {
           method: "POST",
           headers: {

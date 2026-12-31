@@ -1,9 +1,10 @@
+import { BASE_URL } from "../../api/api";
 
 import { useEffect, useState } from "react";
 import { X, Download, ExternalLink, FileText, Maximize2, Minimize2 } from "lucide-react";
 import "./DocumentViewer.css";
 
-const API = "http://localhost:3000";
+const API = BASE_URL;
 
 
 export default function DocumentViewer({ doc, moduleId, onClose }) {

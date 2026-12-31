@@ -1,3 +1,4 @@
+import { BASE_URL } from "../../api/api";
 import { useState } from "react";
 import "../../Styles/Inscription.css";
 import { useNavigate } from "react-router-dom";
@@ -14,7 +15,7 @@ export default function ForgotPassword() {
     if (!email) return;
     setLoading(true);
     try {
-      const response = await fetch("http://localhost:3000/auth/envoyer-code", {
+      const response = await fetch(`${BASE_URL}/auth/envoyer-code`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
