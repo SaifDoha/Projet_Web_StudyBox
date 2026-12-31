@@ -22,8 +22,8 @@ export function donneesInitiales() {
     modules: [
       module(1, "Développement Web", "code", "#2563eb", "Informatique", 72, 340, 0, "React, NestJS et API REST"),
       module(2, "Structures de données", "calculator", "#10b981", "Informatique", 58, 265, 1, "Arbres, tas et tables de hachage"),
-      module(3, "Modélisation UML", "book", "#f59e0b", "Informatique", 84, 190, 2, "Cas d'utilisation, classes et séquences"),
-      module(4, "Réseaux de neurones", "brain", "#8b5cf6", "IA", 35, 120, 4, "Perceptron et rétropropagation"),
+      module(3, "Modélisation UML", "book", "#f59e0b", "Technique", 84, 190, 2, "Cas d'utilisation, classes et séquences"),
+      module(4, "Réseaux de neurones", "brain", "#8b5cf6", "Scientifique", 35, 120, 4, "Perceptron et rétropropagation"),
     ],
     tasks: [
       { id: 11, moduleId: 2, text: "Revoir les arbres rouge-noir", start: "08:30", end: "10:00", color: "#10b981", tag: "Structures de données", priority: "Normal", done: true },
@@ -36,7 +36,8 @@ export function donneesInitiales() {
       { id: 23, moduleId: 3, titre: "Include ou extend ?", matiere: "Modélisation UML", tags: "uml", contenu: "<p><em>include</em> : toujours exécuté. <em>extend</em> : exécuté sous condition.</p>" },
     ].map((n) => ({ ...n, userId: 1, createdAt: ilYA(3), updatedAt: ilYA(1) })),
     documents: [
-      { id: 31, moduleId: 2, name: "resume-arbres.txt", size: 412, type: "TXT", date: "12 déc. 2026", texte: "Un arbre binaire de recherche peut dégénérer en liste si les valeurs sont insérées triées. Un arbre rouge-noir se rééquilibre par rotations et changements de couleur : sa hauteur reste logarithmique." },
+      { id: 32, moduleId: 2, name: "resume-arbres-rouge-noir.pdf", size: 2596, type: "PDF", date: "12 déc. 2026", texte: "Un arbre binaire de recherche devient une liste quand les valeurs arrivent triées. L'arbre rouge-noir se rééquilibre par rotations et changements de couleur." },
+      { id: 31, moduleId: 2, name: "arbres-a-retenir.txt", size: 412, type: "TXT", date: "12 déc. 2026", texte: "Un arbre binaire de recherche peut dégénérer en liste si les valeurs sont insérées triées. Un arbre rouge-noir se rééquilibre par rotations et changements de couleur : sa hauteur reste logarithmique." },
     ],
     flashcards: [
       { id: 41, moduleId: 2, tag: "Arbres", question: "Pourquoi un ABR peut-il devenir lent ?", answer: "Si les valeurs arrivent triées, il devient une liste : la recherche passe en O(n).", hint: "Pense à l'ordre d'insertion" },

@@ -1,7 +1,8 @@
 // Mode démo : remplace l'API NestJS par une API simulée dans le navigateur.
 // Activé uniquement avec VITE_DEMO=1. Les données restent dans localStorage.
-import { BASE_URL } from "../api/api";
+import { BASE_URL, definirUrlDocument } from "../api/api";
 import { donneesInitiales, REVISION_EXEMPLE, UTILISATEUR_DEMO } from "./donnees";
+import { garderFichier, supprimerFichier, urlFichier } from "./fichiers";
 
 const CLE = "studybox-demo";
 const PALETTE = ["#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
@@ -18,18 +19,34 @@ let db = charger();
 const enregistrer = () => {
   try { localStorage.setItem(CLE, JSON.stringify(db)); } catch { /* stockage indisponible */ }
 };
+const dateCourte = (d) => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 const nouvelId = () => ++db.prochainId;
 const publique = ({ id, name, size, type, date }) => ({ id, name, size, type, date });
 const trouver = (liste, id) => liste.find((x) => x.id === Number(id));
 const retirer = (cle, id) => { db[cle] = db[cle].filter((x) => x.id !== Number(id)); };
 // Même forme que toReact() côté NestJS : « nom » devient « name », « couleur » devient « color ».
-const avecDocs = ({ nom, couleur, ...m }) => ({ ...m, name: nom, color: couleur, docs: db.documents.filter((d) => d.moduleId === m.id).map(publique) });
+const avecDocs = ({ nom, couleur, ...m }) => ({
+  ...m, name: nom, color: couleur,
+  createdAt: new Date(m.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }),
+  docs: db.documents.filter((d) => d.moduleId === m.id).map(publique),
+});
 
 function modifier(liste, id, corps) {
   const element = trouver(liste, id);
   if (!element) return null;
   Object.assign(element, corps, { id: element.id });
   return element;
+}
+
+// Réduit la photo à 256 px pour qu'elle tienne dans localStorage.
+async function enDataUrl(image) {
+  const source = await createImageBitmap(image);
+  const cote = Math.min(source.width, source.height);
+  const toile = document.createElement("canvas");
+  toile.width = toile.height = 256;
+  toile.getContext("2d").drawImage(
+    source, (source.width - cote) / 2, (source.height - cote) / 2, cote, cote, 0, 0, 256, 256);
+  return toile.toDataURL("image/jpeg", 0.85);
 }
 
 function duree(minutes) {
@@ -83,23 +100,32 @@ const routes = [
   ["GET", /^\/modules\/(\d+)$/, ({ p }) => avecDocs(trouver(db.modules, p[1]))],
   ["PUT", /^\/modules\/(\d+)$/, ({ p, corps }) => {
     const { name, color, ...reste } = corps;
+    delete reste.docs;
+    delete reste.createdAt;
     return avecDocs(modifier(db.modules, p[1], { ...reste, ...(name && { nom: name }), ...(color && { couleur: color }) }));
   }],
   ["DELETE", /^\/modules\/(\d+)$/, ({ p }) => { retirer("modules", p[1]); return { success: true }; }],
 
   ["GET", /^\/modules\/(\d+)\/documents$/, ({ p }) => db.documents.filter((d) => d.moduleId === Number(p[1])).map(publique)],
   ["GET", /^\/modules\/\d+\/documents\/(\d+)\/text$/, ({ p }) => ({ text: trouver(db.documents, p[1])?.texte ?? "" })],
-  ["DELETE", /^\/modules\/\d+\/documents\/(\d+)$/, ({ p }) => { retirer("documents", p[1]); return { message: "Document supprimé" }; }],
+  ["DELETE", /^\/modules\/\d+\/documents\/(\d+)$/, async ({ p }) => {
+    retirer("documents", p[1]);
+    await supprimerFichier(Number(p[1]));
+    return { message: "Document supprimé" };
+  }],
   ["POST", /^\/modules\/(\d+)\/documents$/, async ({ p, formulaire }) => {
-    const fichier = formulaire?.get("file");
-    const lisible = fichier?.type.startsWith("text/");
+    const fichier = formulaire.get("file");
+    const extension = fichier.name.split(".").pop().toLowerCase();
+    const texte = ["txt", "md", "csv"].includes(extension)
+      ? (await fichier.text()).slice(0, 4000)
+      : `La démo n'extrait pas le texte des fichiers ${extension.toUpperCase()}. Dans l'application complète, le serveur lit les PDF et les DOCX.`;
     const doc = {
-      id: nouvelId(), moduleId: Number(p[1]), name: fichier?.name ?? "document", size: fichier?.size ?? 0,
-      type: (fichier?.name.split(".").pop() ?? "").toUpperCase(),
-      date: new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }),
-      texte: lisible ? (await fichier.text()).slice(0, 4000) : "",
+      id: nouvelId(), moduleId: Number(p[1]), name: fichier.name, size: fichier.size,
+      type: extension.toUpperCase(), date: dateCourte(new Date()), texte,
     };
-    db.documents.push(doc); return publique(doc);
+    await garderFichier(doc.id, fichier);
+    db.documents.push(doc);
+    return publique(doc);
   }],
 
   ["GET", /^\/tasks$/, ({ query }) => db.tasks.filter((t) => !query.get("day") || t.dayKey === query.get("day"))],
@@ -134,7 +160,10 @@ const routes = [
 
   ["GET", /^\/users\/\d+\/profile$/, profil],
   ["PUT", /^\/users\/\d+$/, ({ corps }) => { Object.assign(db.profil, corps); return profil(); }],
-  ["POST", /^\/users\/\d+\/avatar$/, () => ({ avatarUrl: null })],
+  ["POST", /^\/users\/\d+\/avatar$/, async ({ formulaire }) => {
+    db.profil.avatarUrl = await enDataUrl(formulaire.get("avatar"));
+    return { avatarUrl: db.profil.avatarUrl };
+  }],
   ["DELETE", /^\/users\/\d+$/, () => { db = donneesInitiales(); return { success: true }; }],
   ["GET", /^\/progress\/user\/\d+$/, () => ({
     moduleProgress: db.modules.map((m) => ({
@@ -153,6 +182,7 @@ const reponse = (corps, status = 200) =>
 
 export function installerApiDemo() {
   const fetchReel = window.fetch.bind(window);
+  definirUrlDocument((_moduleId, docId) => urlFichier(Number(docId)));
 
   window.fetch = async (cible, options = {}) => {
     const url = typeof cible === "string" ? cible : cible.url;
@@ -165,9 +195,13 @@ export function installerApiDemo() {
       if (!p) continue;
       const formulaire = options.body instanceof FormData ? options.body : null;
       const corps = !formulaire && options.body ? JSON.parse(options.body) : {};
-      const resultat = await action({ p, corps, formulaire, query: searchParams });
-      enregistrer();
-      return reponse(resultat);
+      try {
+        const resultat = await action({ p, corps, formulaire, query: searchParams });
+        enregistrer();
+        return reponse(resultat);
+      } catch (err) {
+        return reponse({ message: err.message }, 500);
+      }
     }
     return reponse({ message: "Fonction non disponible dans la démo" }, 404);
   };
