@@ -3,6 +3,23 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { User } from './user.entity';
 import * as bcrypt from 'bcrypt';
+import { unlink } from 'fs/promises';
+import { join } from 'path';
+
+// Tables dont les lignes appartiennent à un utilisateur (colonne userId).
+const TABLES_UTILISATEUR = [
+  'quiz_questions',
+  'card_progress',
+  'flashcards',
+  'revision_sessions',
+  'timer_sessions',
+  'study_sessions',
+  'user_goals',
+  'documents',
+  'notes',
+  'task',
+  'modules',
+];
 
 const MODULE_COLORS = [
   '#3b82f6',
@@ -206,6 +223,7 @@ export class UsersService {
       id: user.id,
       name: user.nom,
       email: user.email,
+      avatar: user.avatar,
       initials: user.nom
         .split(' ')
         .map((n: string) => n[0])
@@ -256,5 +274,49 @@ export class UsersService {
         .join('')
         .toUpperCase(),
     };
+  }
+
+  async getAvatar(id: number) {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    return user?.avatar ?? null;
+  }
+
+  async setAvatar(id: number, fichier: string) {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) throw new NotFoundException(`Utilisateur ${id} introuvable`);
+    if (user.avatar) await this.supprimerFichier(join('./uploads', user.avatar));
+    user.avatar = fichier;
+    await this.usersRepository.save(user);
+  }
+
+  /** Supprime le compte, toutes ses données et ses fichiers. */
+  async remove(id: number) {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) throw new NotFoundException(`Utilisateur ${id} introuvable`);
+
+    const documents: Array<{ chemin: string }> = await this.dataSource.query(
+      'SELECT chemin FROM documents WHERE userId = ?',
+      [id],
+    );
+
+    await this.dataSource.transaction(async (manager) => {
+      await manager.query(
+        'DELETE FROM quiz_options WHERE questionId IN (SELECT id FROM quiz_questions WHERE userId = ?)',
+        [id],
+      );
+      for (const table of TABLES_UTILISATEUR) {
+        await manager.query(`DELETE FROM ${table} WHERE userId = ?`, [id]);
+      }
+      await manager.delete(User, { id });
+    });
+
+    const fichiers = documents.map((d) => d.chemin);
+    if (user.avatar) fichiers.push(join('./uploads', user.avatar));
+    await Promise.all(fichiers.map((f) => this.supprimerFichier(f)));
+    return { message: 'Compte supprimé' };
+  }
+
+  private async supprimerFichier(chemin: string) {
+    await unlink(chemin).catch(() => undefined);
   }
 }

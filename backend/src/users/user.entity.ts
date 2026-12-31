@@ -25,6 +25,9 @@ export class User {
   @Column({ default: 'FST Mohammedia' })
   ecole!: string;
 
+  @Column({ type: 'varchar', length: 255, nullable: true, default: null })
+  avatar!: string | null;
+
   @Column({ default: 0 })
   streak!: number;
 
