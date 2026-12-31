@@ -11,7 +11,7 @@ export default function QuizMode({ onScore, data }) {
     return (
       <div className="revision-start-card">
         <h3>Aucun quiz trouvé.</h3>
-        <p>Vérifie que tes questions sont bien liées au Module 1.</p>
+        <p>Lance une génération avec l'IA pour créer des questions sur ce module.</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export default function QuizMode({ onScore, data }) {
       </div>
       {selected !== null && (
         <div style={{ marginTop: "24px", textAlign: "center" }}>
-          <p className="explanation"><AlertCircle size={14} /> {q.explanation}</p>
+          {q.explanation && <p className="explanation"><AlertCircle size={14} /> {q.explanation}</p>}
           <button className="next-btn" style={{ margin: "0 auto" }} onClick={handleNext}>Continuer <ChevronRight size={18} /></button>
         </div>
       )}

@@ -43,7 +43,7 @@ export default function FlashcardMode({ onScore, data }) {
       <div className="flashcard-controls">
         {!flipped && (
           <button onClick={(e) => { e.stopPropagation(); setShowHint(!showHint); }} className="hint-toggle">
-            <Lightbulb size={16} /> {showHint ? card.hint : "Besoin d'un indice ?"}
+            <Lightbulb size={16} /> {showHint ? card.hint || "Pas d'indice pour cette carte" : "Besoin d'un indice ?"}
           </button>
         )}
         {flipped && (

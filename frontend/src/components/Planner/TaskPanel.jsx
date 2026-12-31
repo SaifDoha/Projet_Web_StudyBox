@@ -20,6 +20,7 @@ function AddTaskModal({ onAdd, onClose, modules }) {
     color:    first ? modColor(first) : COLORS[0],
   });
   const [loading, setLoading] = useState(false);
+  const [erreur, setErreur] = useState("");
 
   const update = (key, val) => setForm(p => ({ ...p, [key]: val }));
 
@@ -30,7 +31,9 @@ function AddTaskModal({ onAdd, onClose, modules }) {
   };
 
   const submit = async () => {
-    if (!form.text.trim()) return;
+    if (!form.text.trim()) return setErreur("Donnez un titre à la tâche.");
+    if (form.end <= form.start) return setErreur("L'heure de fin doit être après l'heure de début.");
+    setErreur("");
     setLoading(true);
     try { await onAdd({ ...form, done: false }); onClose(); }
     catch (err) { console.error("Erreur ajout :", err); }
@@ -88,6 +91,8 @@ function AddTaskModal({ onAdd, onClose, modules }) {
             <span style={{ fontSize: 12, color: "#64748b" }}>Couleur du module</span>
           </div>
         )}
+
+        {erreur && <p role="alert" style={{ color: "#dc2626", fontSize: 13, margin: "6px 0" }}>{erreur}</p>}
 
         <div className="modal-actions">
           <button className="modal-btn modal-btn--cancel" onClick={onClose} disabled={loading}>Annuler</button>

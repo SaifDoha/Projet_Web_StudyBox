@@ -75,7 +75,6 @@ export default function StudyTimer() {
     function onToggle() { setTimerVisible(v => !v); }
     function onSet(e) { setTimerVisible(e.detail); }
     function onSetModule(e) {
-      console.log("timer-set-module reçu:", e.detail);
       activeModuleIdRef.current = e.detail.moduleId;
       setActiveModuleId(e.detail.moduleId);
     }
@@ -96,7 +95,7 @@ export default function StudyTimer() {
   const [isDone, setIsDone] = useState(false);
   const [showPopup, setShowPopup] = useState(false);
 
-  const [position, setPosition] = useState({ x: 20, y: 80 });
+  const [position, setPosition] = useState(() => ({ x: Math.max(12, window.innerWidth - 324), y: 80 }));
   const [dragging, setDragging] = useState(false);
   const dragOffset = useRef({ x: 0, y: 0 });
 
@@ -112,16 +111,13 @@ export default function StudyTimer() {
     const totalSecondsToSave = secondsElapsedRef.current;
     const modId = activeModuleIdRef.current;
 
-    console.log("saveTimeProgress →", { totalSecondsToSave, modId, userId: user?.id });
-
-    if (totalSecondsToSave < 1 || !user?.id) return;
-
-    const minutes = Math.ceil(totalSecondsToSave / 60);
-    secondsElapsedRef.current = 0;
+    // On n'enregistre que des minutes entières ; le reste compte pour la suite.
+    const minutes = Math.floor(totalSecondsToSave / 60);
+    if (minutes < 1 || !user?.id) return;
+    secondsElapsedRef.current = totalSecondsToSave % 60;
 
     try {
       await saveTimerSession(user.id, modId, minutes);
-      console.log(" Session sauvegardée :", minutes, "min, module:", modId);
       window.dispatchEvent(new CustomEvent("timer-session-saved", {
         detail: { moduleId: modId }
       }));
@@ -190,7 +186,7 @@ export default function StudyTimer() {
     handleReset();
   };
 
-  const onMouseDown = e => {
+  const onPointerDown = e => {
     if (e.target.closest("button")) return;
     setDragging(true);
     dragOffset.current = { x: e.clientX - position.x, y: e.clientY - position.y };
@@ -199,24 +195,25 @@ export default function StudyTimer() {
   useEffect(() => {
     const onMove = e => { if (dragging) setPosition({ x: e.clientX - dragOffset.current.x, y: e.clientY - dragOffset.current.y }); };
     const onUp = () => setDragging(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
-    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    return () => { window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); };
   }, [dragging]);
 
+  useEffect(() => () => stopInterval(), []);
+
+  // Affiche le temps restant dans la page du module en cours.
   useEffect(() => {
-    return () => {
-      stopInterval();
-      saveTimeProgress();
-    };
-  }, []);
+    const display = isRunning || (secondsLeft !== totalSec && !isDone) ? fmt(secondsLeft) : null;
+    window.dispatchEvent(new CustomEvent("timer-tick", { detail: { display, moduleId: activeModuleId } }));
+  }, [secondsLeft, totalSec, isRunning, isDone, activeModuleId]);
 
   return (
     <>
-      <div onMouseDown={onMouseDown}
+      <div onPointerDown={onPointerDown}
         style={{
           position: "fixed", left: position.x, top: position.y, zIndex: 1000,
-          cursor: dragging ? "grabbing" : "grab", userSelect: "none", width: 300,
+          cursor: dragging ? "grabbing" : "grab", userSelect: "none", touchAction: "none", width: 300, maxWidth: "calc(100vw - 24px)",
           background: "#fff", border: "1px solid #e5e7eb", borderRadius: 16,
           boxShadow: dragging ? "0 24px 48px rgba(0,0,0,0.18)" : "0 8px 24px rgba(0,0,0,0.10)",
           transition: dragging ? "none" : "box-shadow 0.2s, opacity 0.3s",
@@ -228,7 +225,7 @@ export default function StudyTimer() {
 
         <div style={{ background: "#fef3c7", borderBottom: "1px solid #fde68a", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: "#92400e", display: "flex", alignItems: "center", gap: 6 }}>
-            ☕ Minuteur Coffee
+            ☕ Minuteur
           </span>
           <button onClick={() => setTimerVisible(false)}
             style={{ background: "none", border: "none", cursor: "pointer", color: "#b45309", padding: 2 }}>
@@ -276,7 +273,7 @@ export default function StudyTimer() {
           <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
             <button onClick={handleReset} disabled={secondsLeft === totalSec && !isDone}
               style={{ padding: "8px 16px", borderRadius: 10, border: "1px solid #e5e7eb", background: "#f9fafb", cursor: "pointer", opacity: (secondsLeft === totalSec && !isDone) ? 0.4 : 1 }}>
-              ↺ Reset
+              ↺ Réinitialiser
             </button>
             <button onClick={handleStartPause} disabled={isDone}
               style={{ padding: "8px 20px", borderRadius: 10, border: "1.5px solid #92400e", background: "#fef3c7", color: "#92400e", fontWeight: 600, cursor: "pointer" }}>

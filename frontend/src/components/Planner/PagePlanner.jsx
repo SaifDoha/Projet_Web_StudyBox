@@ -16,10 +16,8 @@ export default function PagePlanner() {
   const [tasks, setTasks]               = useState([]);
   const [tasksByDay, setTasksByDay]     = useState({});
   const [modules, setModules]           = useState([]);  
-  const [loading, setLoading]           = useState(false);
 
   const dayKey  = selectedDate.toDateString();
-  const isToday = dayKey === new Date().toDateString();
 
   useEffect(() => {
     getModules()
@@ -29,7 +27,6 @@ export default function PagePlanner() {
 
   useEffect(() => {
     async function load() {
-      setLoading(true);
       try {
         const data = await getTasks(dayKey);
         setTasks(data);
@@ -37,7 +34,6 @@ export default function PagePlanner() {
       } catch (err) {
         console.error("Erreur chargement tâches :", err);
       }
-      setLoading(false);
     }
     load();
   }, [dayKey]);

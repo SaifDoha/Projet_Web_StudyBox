@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./Planner.css";
 
 const HOURS = [];
@@ -46,6 +46,13 @@ export default function DayTimeline({ selectedDate, tacheDay }) {
     return () => clearInterval(timer);
   }, []);
 
+  // Ouvre la journée sur la première tâche, ou sur 8 h si elle est vide.
+  const defilement = useRef(null);
+  const debut = (tacheDay || []).reduce((min, t) => Math.min(min, toMinutes(t.start)), 8 * 60);
+  useEffect(() => {
+    if (defilement.current) defilement.current.scrollTop = Math.max(0, (debut / 60) * SLOT_H - 20);
+  }, [debut, selectedDate]);
+
   const isToday = selectedDate.toDateString() === now.toDateString();
 
   const nowPx = (now.getHours() * 60 + now.getMinutes()) / 60 * SLOT_H;
@@ -59,7 +66,7 @@ export default function DayTimeline({ selectedDate, tacheDay }) {
         {formatLabel(selectedDate)}
       </div>
 
-      <div className="timeline-scroll">
+      <div className="timeline-scroll" ref={defilement}>
         <div className="timeline-body" style={{ height: 24 * SLOT_H }}>
 
           {HOURS.map(h => (

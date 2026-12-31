@@ -288,7 +288,7 @@ export default function Revision() {
           const first = list[0];
           setSelectedModuleId(first.id);
           setSelectedModuleName(first.name || first.nom || "");
-          await loadModuleData(first.id, user.id);
+          await loadModuleData(first.id);
         } else {
           setSelectedModuleId(null);
           setSelectedModuleName("");
@@ -325,7 +325,7 @@ export default function Revision() {
     return () => clearInterval(timerRef.current);
   }, [timerActive]);
 
-  async function loadModuleData(moduleId, userId) {
+  async function loadModuleData(moduleId) {
     setModuleLoading(true);
     try {
       const [cards, quiz, docs] = await Promise.all([
@@ -452,7 +452,7 @@ export default function Revision() {
       <SideBar />
       <div className="revision-layout">
 
-        <RevisionHeader timeRemaining={timeRemaining} score={score} />
+        <RevisionHeader score={score} />
 
         <ModuleSelector
           modules={modules}
@@ -465,7 +465,7 @@ export default function Revision() {
           <div className="rev-ai-wrapper">
             {hasExistingData ? (
               <div className="rev-ai-status">
-                {flashcards.length} flashcard{flashcards.length > 1 ? "s" : ""} et {quizQuestions.length} question{quizQuestions.length > 1 ? "s" : ""} prêtes
+                {flashcards.length} flashcard{flashcards.length > 1 ? "s" : ""} et {quizQuestions.length} question{quizQuestions.length > 1 ? "s" : ""} disponibles
                 {moduleDocuments.length > 0 && (
                   <span className="rev-ai-status-docs">
                     {moduleDocuments.length} document{moduleDocuments.length > 1 ? "s" : ""}
@@ -480,6 +480,7 @@ export default function Revision() {
                 </button>
               </div>
             ) : (
+              <>
               <AIGenerator
                 moduleId={selectedModuleId}
                 moduleName={selectedModuleName}
@@ -487,6 +488,12 @@ export default function Revision() {
                 documents={moduleDocuments}
                 onGenerated={handleAIGenerated}
               />
+              {(flashcards.length > 0 || quizQuestions.length > 0) && (
+                <button className="rev-ai-regen" onClick={() => setHasExistingData(true)}>
+                  Garder les questions actuelles
+                </button>
+              )}
+              </>
             )}
           </div>
         )}
