@@ -77,6 +77,6 @@ frontend/src/
 
 ## Équipe
 
-Projet réalisé en équipe à la FST Mohammedia (filière ILISI) par **Doha Saif** et **[Alae Lechheb](https://github.com/alae05)**.
+Projet réalisé en équipe à la FST Mohammedia (filière ILISI) par **Doha Saif**.
 
 Contact : saifdoha71@gmail.com
