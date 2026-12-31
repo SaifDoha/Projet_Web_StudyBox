@@ -1,97 +1,82 @@
-# 📚 StudyBox
+# StudyBox
 
-Une plateforme web complète dédiée aux étudiants, centralisant tous les outils nécessaires à une étude efficace : cours, notes, planning, révision et chronomètre — dans une seule application.
+StudyBox réunit dans une seule application web tout ce dont un étudiant a besoin pour travailler : ses cours, ses notes, son planning, ses révisions et un chronomètre.
 
-## ✨ Fonctionnalités
+**[Essayer la démo en ligne](https://saifdoha.github.io/Projet_Web_StudyBox/)** : aucun compte à créer, les données sont fictives.
 
-| Module | Description |
-|--------|-------------|
-| 📁 **Modules** | Organiser ses cours par matière, uploader des documents (PDF, DOCX) |
-| 📝 **Notes** | Éditeur de notes enrichi (gras, italique, souligné) avec Tiptap |
-| 📅 **Planner** | Calendrier mensuel + timeline journalière + gestion des tâches |
-| 🔁 **Révision** | Flashcards, Quiz, sessions de révision active avec mode Pomodoro |
-| ⏱️ **Timer** | Chronomètre de sessions d'étude avec historique |
-| 📊 **Dashboard** | Vue d'ensemble de la progression et des objectifs |
-| 👤 **Profil** | Gestion du compte et des paramètres personnels |
-| 🔐 **Auth** | Inscription, connexion, vérification par email, réinitialisation de mot de passe |
+![Tableau de bord de StudyBox](docs/captures/dashboard.jpg)
 
----
+## Fonctionnalités
 
-## 🛠️ Stack technique
+| Module | Ce qu'on peut faire |
+| --- | --- |
+| Modules | Classer ses matières, suivre sa progression, déposer des PDF et des DOCX |
+| Notes | Écrire avec un éditeur de texte enrichi (Tiptap) |
+| Planner | Voir le mois et la journée, ajouter des tâches et leur priorité |
+| Révision | Réviser avec des flashcards et des quiz, en mode Pomodoro |
+| Génération par IA | Créer des questions à partir des documents du module (OpenRouter) |
+| Chronomètre | Mesurer ses sessions et les rattacher à un module |
+| Compte | S'inscrire, se connecter, réinitialiser son mot de passe par code e-mail |
 
-### Frontend
-- **React 19** + Vite
-- **React Router** — navigation SPA
-- **Tiptap** — éditeur de texte riche
-- **Lucide React** — icônes
-- CSS personnalisé + thème sombre
+| Révision | Notes |
+| --- | --- |
+| ![Flashcard](docs/captures/revision.jpg) | ![Éditeur de notes](docs/captures/notes.jpg) |
 
-### Backend
-- **NestJS** (Node.js + TypeScript)
-- **TypeORM** + **MySQL**
-- **Nodemailer** — envoi d'emails de vérification
-- **Multer** — upload de fichiers
-- **pdf-parse** + **Mammoth** — extraction de contenu depuis PDF et DOCX
-- **Bcrypt** — hachage des mots de passe
+## Technologies
 
----
+- **Frontend :** React 19, Vite, React Router, Tiptap
+- **Backend :** NestJS, TypeScript, TypeORM
+- **Base de données :** MySQL
+- **Autres :** bcrypt pour les mots de passe, Nodemailer, Multer, pdf-parse et Mammoth pour lire les documents
 
-## 🚀 Lancer le projet
+## Lancer le projet
 
-### Prérequis
-- Node.js ≥ 18
-- MySQL
-
-### Backend
+Il faut Node.js 20 ou plus et MySQL.
 
 ```bash
+git clone https://github.com/SaifDoha/Projet_Web_StudyBox.git
+cd Projet_Web_StudyBox
+
+# API, sur http://localhost:3000
 cd backend
+cp .env.example .env      # puis renseigner MySQL, l'e-mail et la clé OpenRouter
 npm install
-# Configurer les variables d'environnement (voir .env.example)
 npm run start:dev
-```
 
-### Frontend
-
-```bash
+# Interface, sur http://localhost:5173 (dans un second terminal)
 cd frontend
+cp .env.example .env
 npm install
 npm run dev
 ```
 
-L'application sera accessible sur `http://localhost:5173`
+### Lancer seulement la démo
 
----
+La démo remplace l'API par une version simulée dans le navigateur (`frontend/src/demo`). Elle ne demande ni serveur ni base de données.
 
-## 📁 Structure du projet
-
-```
-StudyBox/
-├── backend/
-│   └── src/
-│       ├── auth/          # Authentification & vérification email
-│       ├── modules/       # Gestion des matières/cours
-│       ├── notes/         # Notes étudiantes
-│       ├── tasks/         # Tâches du planner
-│       ├── timer/         # Sessions chronomètre
-│       ├── progress/      # Objectifs & suivi
-│       ├── documents/     # Upload et extraction de documents
-│       └── revision/      # Flashcards, Quiz, sessions de révision
-└── frontend/
-    └── src/
-        └── components/
-            ├── Auth/      # Connexion, inscription, reset password
-            ├── Dashboard/ # Page d'accueil
-            ├── Module/    # Gestion des cours
-            ├── Notes/     # Éditeur de notes
-            ├── Planner/   # Calendrier & tâches
-            ├── Revision/  # Flashcards, Quiz, Pomodoro
-            └── Timer/     # Chronomètre d'étude
+```bash
+cd frontend
+npm install
+VITE_DEMO=1 npm run dev
 ```
 
----
+## Organisation du code
 
-## 👩‍💻 Auteure
+```
+backend/src/
+  auth/        inscription, connexion, codes de vérification
+  modules/     matières
+  documents/   dépôt et lecture des fichiers
+  notes/  tasks/  timer/  progress/
+  revision/    flashcards, quiz, appel à l'IA
+frontend/src/
+  api/         appels à l'API
+  components/  une page par dossier
+  demo/        API simulée de la démo en ligne
+```
 
-**Doha Saif** — Étudiante Ingénieur ILISI, FSTM Mohammedia  
-📬 saifdoha71@gmail.com
+## Équipe
+
+Projet réalisé en équipe à la FST Mohammedia (filière ILISI) par **Doha Saif** et **[Alae Lechheb](https://github.com/alae05)**.
+
+Contact : saifdoha71@gmail.com
