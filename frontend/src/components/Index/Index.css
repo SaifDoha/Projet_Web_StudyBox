@@ -117,7 +117,7 @@
 /* top row : brand + columns */
 .footer-top {
   display: grid;
-  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  grid-template-columns: 1.8fr 1fr 1fr;
   gap: 32px;
 }
 
