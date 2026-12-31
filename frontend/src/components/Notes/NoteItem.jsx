@@ -11,13 +11,11 @@ function formatDate(d) {
 }
 
 export default function NoteItem({ note, module, active, onClick }) {
-const color = module?.color || module?.couleur || getMatiereColor(note.matiere);
-const preview =
-  (note.contenu || "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ") 
-    .trim()
-    .slice(0, 60) || "Note vide...";
+  const color = module?.color || module?.couleur || getMatiereColor(note.matiere);
+  const texte = new DOMParser()
+    .parseFromString((note.contenu || "").replaceAll("><", "> <"), "text/html")
+    .body.textContent.trim();
+  const preview = texte.slice(0, 60) || "Note vide...";
 
   return (
     <div

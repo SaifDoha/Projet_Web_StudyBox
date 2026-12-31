@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import UnderlineExtension from "@tiptap/extension-underline";
@@ -22,107 +22,72 @@ import {
   EyeOff,
 } from "lucide-react";
 
+// Monter ce composant avec key={note.id} : chaque note a ainsi son propre état.
 export default function NoteEditor({ note, modules = [], onUpdate, onDelete }) {
-  const [titre, setTitre] = useState(note.titre);
-  const [contenu, setContenu] = useState(note.contenu || "<p></p>");
+  const [titre, setTitre] = useState(note.titre || "");
   const [matiere, setMatiere] = useState(note.matiere || "");
   const [moduleId, setModuleId] = useState(note.moduleId != null ? String(note.moduleId) : "");
   const [saved, setSaved] = useState(true);
   const [preview, setPreview] = useState(false);
-
   const [, setEditorVersion] = useState(0);
 
   const saveTimer = useRef(null);
-
-  const latestRef = useRef({
-    noteId: note.id,
-    titre: note.titre,
-    matiere: note.matiere || "",
-    moduleId: note.moduleId != null ? String(note.moduleId) : null,
-  });
+  const modifications = useRef(null);
+  const onUpdateRef = useRef(onUpdate);
 
   useEffect(() => {
-    latestRef.current = {
-      noteId: note.id,
-      titre,
-      matiere,
-      moduleId: moduleId || null,
-    };
-  }, [note.id, titre, matiere, moduleId]);
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
 
-  function autoSave(noteId, newTitre, newContenu, newMatiere, newModuleId = moduleId) {
+  const enregistrer = useCallback(async () => {
+    clearTimeout(saveTimer.current);
+    const data = modifications.current;
+    if (!data) return;
+    modifications.current = null;
+    await onUpdateRef.current(note.id, data);
+    if (!modifications.current) setSaved(true);
+  }, [note.id]);
+
+  // Enregistre ce qui reste à enregistrer quand on change de note ou de page.
+  useEffect(() => () => { enregistrer(); }, [enregistrer]);
+
+  function planifier(changement) {
+    modifications.current = { ...modifications.current, ...changement };
     setSaved(false);
     clearTimeout(saveTimer.current);
-
-    saveTimer.current = setTimeout(() => {
-      onUpdate(noteId, {
-        titre: newTitre,
-        contenu: newContenu,
-        matiere: newMatiere,
-        moduleId: newModuleId ? Number(newModuleId) : null,
-      });
-
-      setSaved(true);
-    }, 800);
+    saveTimer.current = setTimeout(enregistrer, 800);
   }
 
   const editor = useEditor({
-    extensions: [
-      StarterKit,
-      UnderlineExtension,
-    ],
-
-    content: contenu,
-
+    extensions: [StarterKit.configure({ underline: false }), UnderlineExtension],
+    content: note.contenu || "",
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      setContenu(html);
-      autoSave(
-        latestRef.current.noteId,
-        latestRef.current.titre,
-        html,
-        latestRef.current.matiere,
-        latestRef.current.moduleId
-      );
+      planifier({ contenu: editor.getHTML() });
       setEditorVersion((v) => v + 1);
     },
-
     onSelectionUpdate: () => setEditorVersion((v) => v + 1),
     onFocus: () => setEditorVersion((v) => v + 1),
     onBlur: () => setEditorVersion((v) => v + 1),
   });
 
-  useEffect(() => {
-    setTitre(note.titre);
-    setContenu(note.contenu || "<p></p>");
-    setMatiere(note.matiere || "");
-    setModuleId(note.moduleId != null ? String(note.moduleId) : "");
-    setSaved(true);
-    setPreview(false);
-
-    if (editor) {
-      editor.commands.setContent(note.contenu || "<p></p>", false);
-    }
-  }, [note.id, note.titre, note.contenu, note.matiere, note.moduleId, editor]);
-
-  useEffect(() => {
-    return () => clearTimeout(saveTimer.current);
-  }, []);
-
   function handleTitre(e) {
-    const newTitre = e.target.value;
-    setTitre(newTitre);
-    autoSave(note.id, newTitre, contenu, matiere, moduleId);
+    setTitre(e.target.value);
+    planifier({ titre: e.target.value });
   }
 
   function handleMatiere(e) {
     const newModuleId = e.target.value;
-    const selectedModule = modules.find(m => String(m.id) === newModuleId);
-    const newMatiere = selectedModule?.name || "";
-
+    const newMatiere = modules.find((m) => String(m.id) === newModuleId)?.name || "";
     setModuleId(newModuleId);
     setMatiere(newMatiere);
-    autoSave(note.id, titre, contenu, newMatiere, newModuleId);
+    planifier({ matiere: newMatiere, moduleId: newModuleId ? Number(newModuleId) : null });
+  }
+
+  function handleDelete() {
+    if (!window.confirm("Supprimer cette note ?")) return;
+    clearTimeout(saveTimer.current);
+    modifications.current = null;
+    onDelete(note.id);
   }
 
   function toolbarAction(e, action) {
@@ -175,11 +140,7 @@ export default function NoteEditor({ note, modules = [], onUpdate, onDelete }) {
 
           <button
             className="notes-icon-btn danger"
-            onClick={() => {
-              if (window.confirm("Supprimer cette note ?")) {
-                onDelete(note.id);
-              }
-            }}
+            onClick={handleDelete}
             title="Supprimer"
           >
             <Trash2 size={16} />
@@ -281,7 +242,7 @@ export default function NoteEditor({ note, modules = [], onUpdate, onDelete }) {
         <div
           className="notes-preview"
           dangerouslySetInnerHTML={{
-            __html: contenu || "<p><em>Aucun contenu...</em></p>",
+            __html: editor && !editor.isEmpty ? editor.getHTML() : "<p><em>Aucun contenu...</em></p>",
           }}
         />
       ) : (

@@ -7,7 +7,7 @@ import { getModules } from "../../api/api";
 import "./Notes.css";
 import HeaderDashboard from "../Dashboard/HeaderDashboard";
 import "../Dashboard/Dashboard.css";
-import { FileText, PencilLine, BookOpen, Plus, Search } from "lucide-react";
+import { BookOpen, Plus } from "lucide-react";
 
 export default function Notes() {
   const [notes, setNotes]               = useState([]);
@@ -63,7 +63,8 @@ export default function Notes() {
     try {
       const updated = await updateNote(id, data);
       setNotes(prev => prev.map(n => n.id === id ? updated : n));
-      setSelected(updated);
+      // Ne pas revenir sur cette note si une autre a été ouverte entre-temps.
+      setSelected(prev => prev?.id === id ? updated : prev);
     } catch (err) {
       console.error("Erreur mise à jour :", err.message);
     }
@@ -118,10 +119,13 @@ export default function Notes() {
             onSelect={setSelected}
             onNew={handleNew}
             onMatiereChange={setMatiereActive}
+            recherche={recherche}
+            onRecherche={setRecherche}
           />
 
           {selected ? (
             <NoteEditor
+              key={selected.id}
               note={selected}
               modules={modules}
               onUpdate={handleUpdate}
@@ -132,7 +136,7 @@ export default function Notes() {
               <div className="notes-empty-icon">
                 <BookOpen size={40} />
               </div>
-              <p>Sélectironne une note ou crée-en une</p>
+              <p>Sélectionnez une note ou créez-en une</p>
               <button onClick={handleNew}>
                 <Plus size={16} /> Nouvelle note
               </button>

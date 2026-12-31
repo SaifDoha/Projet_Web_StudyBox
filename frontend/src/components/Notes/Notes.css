@@ -1062,3 +1062,4 @@ html.dark .notes-search-input:focus {
 html.dark .notes-search-icon {
   color: #64748b;
 }
+.notes-list-vide { padding: 12px 16px; color: #64748b; font-size: 13px; }

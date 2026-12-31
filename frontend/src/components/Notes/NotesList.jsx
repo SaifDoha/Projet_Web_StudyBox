@@ -1,5 +1,5 @@
 import NoteItem from "./NoteItem";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 export const MATIERE_COLORS = {
   "Mathématiques": "#8b5cf6",
@@ -27,6 +27,8 @@ export default function NotesList({
   onSelect,
   onNew,
   onMatiereChange,
+  recherche,
+  onRecherche,
 }) {
 
   return (
@@ -35,6 +37,17 @@ export default function NotesList({
         <button className="notes-btn-new" onClick={onNew}>
           <Plus size={16} /> Nouvelle note
         </button>
+        <div className="notes-search-wrap">
+          <Search size={15} className="notes-search-icon" />
+          <input
+            type="search"
+            className="notes-search-input"
+            placeholder="Rechercher une note"
+            aria-label="Rechercher une note"
+            value={recherche}
+            onChange={(e) => onRecherche(e.target.value)}
+          />
+        </div>
       </div>
     
       <div className="notes-matieres">
@@ -65,6 +78,7 @@ export default function NotesList({
       </div>
 
       <div className="notes-list">
+        {notes.length === 0 && <p className="notes-list-vide">Aucune note ici.</p>}
         {notes.map(note => (
           <NoteItem
             key={note.id}
