@@ -5,13 +5,18 @@ import { ModuleList } from "./ModuleList";
 import { ModuleDetail } from "./Moduledetail";
 import { ModuleFormModal } from "./ModuleModals";
 
-export default function Module({ setActiveModuleId }) {
+export default function Module() {
   const [user] = useState(() => getCurrentUser());
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [showAdd, setShowAdd] = useState(false);
   const [toast, setToast] = useState(null);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  }, []);
 
   useEffect(() => {
     if (!user) {
@@ -30,19 +35,14 @@ export default function Module({ setActiveModuleId }) {
           return list.some((module) => module.id === current.id) ? current : null;
         });
       })
-      .catch(() => {})
+      .catch(() => showToast("Impossible de charger les modules."))
       .finally(() => setLoading(false));
     }
 
     loadModules();
     window.addEventListener("parametres-updated", loadModules);
     return () => window.removeEventListener("parametres-updated", loadModules);
-  }, [user]);
-
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2500);
-  };
+  }, [user, showToast]);
 
   const refreshSelectedModule = useCallback((modId) => {
     if (!modId) return;
@@ -57,12 +57,10 @@ export default function Module({ setActiveModuleId }) {
 
   const handleOpen = (mod) => {
     setSelected(mod);
-    setActiveModuleId?.(mod.id);
-  };
+      };
 
   const handleBack = () => {
     setSelected(null);
-    setActiveModuleId?.(null);
     window.dispatchEvent(new CustomEvent("timer-set-visible", { detail: false }));
   };
 
@@ -71,17 +69,20 @@ export default function Module({ setActiveModuleId }) {
       .then((newMod) => {
         setModules((prev) => [...prev, newMod]);
         setShowAdd(false);
-        showToast("Module cree !");
+        showToast("Module créé !");
       })
-      .catch(() => showToast("Erreur lors de la creation."));
+      .catch(() => showToast("Erreur lors de la création."));
   };
 
   const handleDelete = (id) => {
-    deleteModule(id).then(() => {
-      setModules((prev) => prev.filter((m) => m.id !== id));
-      if (selected?.id === id) handleBack();
-      showToast("Module supprime.");
-    });
+    if (!window.confirm("Supprimer ce module et ses documents ?")) return;
+    deleteModule(id)
+      .then(() => {
+        setModules((prev) => prev.filter((m) => m.id !== id));
+        if (selected?.id === id) handleBack();
+        showToast("Module supprimé.");
+      })
+      .catch(() => showToast("Impossible de supprimer le module."));
   };
 
   const handleChange = (updated) => {
@@ -114,7 +115,6 @@ export default function Module({ setActiveModuleId }) {
           onChange={handleChange}
           showToast={showToast}
           refreshModule={() => refreshSelectedModule(selected.id)}
-          setActiveModuleId={setActiveModuleId}
         />
       ) : (
         <ModuleList

@@ -1,12 +1,9 @@
-import { BASE_URL } from "../../api/api";
-export const API = BASE_URL;
-
 export const MODULE_COLORS = [
   "#3b82f6","#8b5cf6","#10b981","#f59e0b","#ef4444",
   "#ec4899","#14b8a6","#f97316","#6366f1","#84cc16",
 ];
 
-export const CATEGORIES = ["Scientifique","Technique","Gestion","Langues","Lettres","Autre"];
+export const CATEGORIES = ["Informatique","Scientifique","Technique","Gestion","Langues","Lettres","Autre"];
 
 const FILE_META = {
   pdf:  { color: "#ef4444", bg: "#fef2f2", label: "PDF" },
@@ -23,7 +20,7 @@ const FILE_META = {
 
 export const getFileMeta = (name) => {
   if (!name || typeof name !== "string") {
-    return { color: "#64748b", bg: "#f1f5f9", label: "FILE" };
+    return { color: "#64748b", bg: "#f1f5f9", label: "Fichier" };
   }
   const ext = name.split(".").pop().toLowerCase();
   return FILE_META[ext] || { color: "#64748b", bg: "#f1f5f9", label: ext.toUpperCase() };
@@ -31,9 +28,9 @@ export const getFileMeta = (name) => {
 
 export const formatSize = (b) => {
   if (b == null || isNaN(b)) return "Taille inconnue";
-  if (b < 1024) return `${b} B`;
-  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
-  return `${(b / 1048576).toFixed(1)} MB`;
+  if (b < 1024) return `${b} o`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} Ko`;
+  return `${(b / 1048576).toFixed(1)} Mo`;
 };
 
 export const progressColor = (progress) =>

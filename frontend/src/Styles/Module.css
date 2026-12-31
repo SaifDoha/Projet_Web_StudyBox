@@ -1251,3 +1251,25 @@
   background: #eff6ff; 
   color: #3b82f6; 
 }
+/* Mode travail : message, éditeur de notes et petits écrans */
+.work-mode-pdf-message {
+  max-width: 340px;
+  margin: 15vh auto 0;
+  padding: 0 16px;
+  text-align: center;
+  color: #475569;
+}
+.work-mode-notes-panel .notes-editor { flex: 1; min-height: 0; border-radius: 0; box-shadow: none; border: 0; }
+.work-mode-notes-panel .notes-editor-title { font-size: 17px; }
+.work-mode-notes-panel .notes-toolbar { flex-wrap: wrap; }
+html.dark .work-mode-container,
+html.dark .work-mode-header,
+html.dark .work-mode-notes-panel,
+html.dark .work-mode-tabs-header { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+html.dark .work-mode-doc-title { color: #e2e8f0; }
+
+@media (max-width: 900px) {
+  .work-mode-split { flex-direction: column; }
+  .work-mode-pdf-panel { flex: 1 1 50%; }
+  .work-mode-notes-panel { width: 100%; flex: 1 1 50%; border-left: 0; border-top: 1px solid #e2e8f0; }
+}

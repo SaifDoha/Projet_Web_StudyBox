@@ -89,6 +89,7 @@ export async function request(path, options = {}) {
       const err = await response.json();
       message = err.message || message;
     } catch {
+      // La réponse n'est pas du JSON : on garde le message par défaut.
     }
     throw new Error(message);
   }
@@ -173,6 +174,13 @@ export async function addModuleDocument(moduleId, userId, file) {
 export async function deleteModuleDocument(moduleId, docId) {
   return request(`/modules/${moduleId}/documents/${docId}`, { method: "DELETE" });
 }
+
+// Adresse du fichier d'un document. La démo en ligne la remplace par un fichier local.
+let urlDocument = async (moduleId, docId) =>
+  `${BASE_URL}/modules/${moduleId}/documents/${docId}/file`;
+
+export const getDocumentUrl = (moduleId, docId) => urlDocument(moduleId, docId);
+export const definirUrlDocument = (fonction) => { urlDocument = fonction; };
 
 export async function getModuleDocuments(moduleId) {
   return request(`/modules/${moduleId}/documents`);

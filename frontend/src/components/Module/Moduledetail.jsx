@@ -3,18 +3,24 @@ import {
   BookOpen, ArrowLeft, Edit2, Plus,
   FileText, Save, BarChart2, CheckCircle,
   AlertCircle, Paperclip, Trash2, Timer,
-  PanelRight, X, PencilLine,
+  PanelRight, X,
 } from "lucide-react";
-import { API, getFileMeta, formatSize, progressColor } from "./Moduleutils";
+import { getFileMeta, formatSize, progressColor } from "./Moduleutils";
 import { ModuleFormModal, UploadModal } from "./ModuleModals";
 import {
+  addModuleDocument,
   createNote,
+  deleteModuleDocument,
   deleteNote,
   getCurrentUser,
   getNotes,
+  updateModule,
   updateNote,
 } from "../../api/api";
 import DocumentViewer from "./DocumentViewer";
+import { useDocumentUrl } from "./useDocumentUrl";
+import NoteEditor from "../Notes/NoteEditor";
+import "../Notes/Notes.css";
 
 function formatMinutes(totalMinutes) {
   const mins = Number(totalMinutes) || 0;
@@ -25,7 +31,18 @@ function formatMinutes(totalMinutes) {
   return `${h}h ${m}min`;
 }
 
-export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, setActiveModuleId }) {
+// Les notes sont enregistrées en HTML : on convertit le texte simple en paragraphes.
+function texteVersHtml(texte) {
+  const div = document.createElement("div");
+  for (const ligne of texte.split("\n")) {
+    const p = document.createElement("p");
+    p.textContent = ligne;
+    div.append(p);
+  }
+  return div.innerHTML;
+}
+
+export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule }) {
   const [user] = useState(() => getCurrentUser());
 
   const [timerDisplay, setTimerDisplay] = useState(null);
@@ -35,17 +52,14 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
   const [showEdit,   setShowEdit]   = useState(false);
   const [viewingDoc, setViewingDoc] = useState(null);
   const [workMode,   setWorkMode]   = useState(false);
-  const [notes,      setNotes]      = useState(mod.notes || "");
+  const [notes,      setNotes]      = useState("");
   const [saving,     setSaving]     = useState(false);
   const [dragOver,   setDragOver]   = useState(false);
   const fileInputRef = useRef();
 
   const [workNotes,    setWorkNotes]    = useState([]);
   const [selectedNote, setSelectedNote] = useState(null);
-  const [noteContent,  setNoteContent]  = useState("");
-  const [noteTitre,    setNoteTitre]    = useState("");
-  const [noteSaving,   setNoteSaving]   = useState(false);
-  const noteSaveTimer                   = useRef(null);
+  const documentTravail = useDocumentUrl(mod.id, workMode ? viewingDoc?.id : null);
 
   
   useEffect(() => {
@@ -76,75 +90,36 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
   useEffect(() => {
     if (!workMode) return;
     getNotes().then((allNotes) => {
-      const modNotes = allNotes.filter(
-        (n) => n.moduleId === mod.id || String(n.moduleId) === String(mod.id)
-      );
+      const modNotes = allNotes.filter((n) => String(n.moduleId) === String(mod.id));
       setWorkNotes(modNotes);
-      if (modNotes.length > 0) {
-        setSelectedNote(modNotes[0]);
-        setNoteContent(modNotes[0].contenu || "");
-        setNoteTitre(modNotes[0].titre || "");
-      } else {
-        setSelectedNote(null);
-        setNoteContent("");
-        setNoteTitre("");
-      }
-    }).catch(() => {});
-  }, [workMode, mod.id]);
-
-  function selectWorkNote(note) {
-    setSelectedNote(note);
-    setNoteContent(note.contenu || "");
-    setNoteTitre(note.titre || "");
-  }
+      setSelectedNote(modNotes[0] ?? null);
+    }).catch(() => showToast("Impossible de charger les notes."));
+  }, [workMode, mod.id, showToast]);
 
   async function handleNewWorkNote() {
-    const note = await createNote({
-      titre: "Nouvelle note",
-      contenu: "",
-      moduleId: mod.id,
-      matiere: mod.name,
-      tags: "",
-    });
-    setWorkNotes((prev) => [note, ...prev]);
-    selectWorkNote(note);
+    try {
+      const note = await createNote({ titre: "Nouvelle note", contenu: "", moduleId: mod.id, matiere: mod.name, tags: "" });
+      setWorkNotes((prev) => [note, ...prev]);
+      setSelectedNote(note);
+    } catch {
+      showToast("Impossible de créer la note.");
+    }
   }
 
-  function autoSaveWorkNote(noteId, titre, contenu) {
-    setNoteSaving(true);
-    clearTimeout(noteSaveTimer.current);
-    noteSaveTimer.current = setTimeout(async () => {
-      try {
-        const updated = await updateNote(noteId, { titre, contenu, moduleId: mod.id, matiere: mod.name });
-        setWorkNotes((prev) => prev.map((n) => n.id === updated.id ? updated : n));
-      } catch {}
-      setNoteSaving(false);
-    }, 800);
-  }
-
-  function handleWorkNoteContent(e) {
-    const val = e.target.value;
-    setNoteContent(val);
-    if (selectedNote) autoSaveWorkNote(selectedNote.id, noteTitre, val);
-  }
-
-  function handleWorkNoteTitre(e) {
-    const val = e.target.value;
-    setNoteTitre(val);
-    if (selectedNote) autoSaveWorkNote(selectedNote.id, val, noteContent);
+  async function handleUpdateWorkNote(noteId, data) {
+    try {
+      const updated = await updateNote(noteId, data);
+      setWorkNotes((prev) => prev.map((n) => (n.id === updated.id ? updated : n)));
+    } catch {
+      showToast("Note non enregistrée. Vérifiez la connexion.");
+    }
   }
 
   async function handleDeleteWorkNote(noteId) {
-    if (!window.confirm("Supprimer cette note ?")) return;
     await deleteNote(noteId);
     const remaining = workNotes.filter((n) => n.id !== noteId);
     setWorkNotes(remaining);
-    if (selectedNote?.id === noteId) {
-      const next = remaining[0] || null;
-      setSelectedNote(next);
-      setNoteContent(next?.contenu || "");
-      setNoteTitre(next?.titre || "");
-    }
+    if (selectedNote?.id === noteId) setSelectedNote(remaining[0] ?? null);
   }
 
   const currentDocs         = Array.isArray(mod.docs) ? mod.docs : [];
@@ -154,42 +129,36 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
   function handleToggleTimer() {
   const next = !timerVisible;
   setTimerVisible(next);
-  setActiveModuleId?.(next ? mod.id : null);
   window.dispatchEvent(new CustomEvent("timer-set-visible", { detail: next }));
   window.dispatchEvent(new CustomEvent("timer-set-module", {
     detail: { moduleId: next ? mod.id : null }
   }));
 }
 
-  const addDocs = (fileObjects) => {
+  const addDocs = async (files) => {
     setShowUpload(false);
-    fileObjects.forEach((file) => {
-      const formData = new FormData();
-      formData.append("file", file);
-      const localDocData = {
-        name: file.name, size: file.size,
-        type: file.type || "Fichier",
-        date: new Date().toLocaleDateString(),
-      };
-      fetch(`${API}/modules/${mod.id}/documents?userId=${user.id}`, {
-        method: "POST", body: formData,
-      })
-        .then((r) => r.json())
-        .then((backendDoc) => {
-          onChange({ ...mod, docs: [...currentDocs, { ...localDocData, ...backendDoc }] });
-        })
-        .catch(() => {
-          onChange({ ...mod, docs: [...currentDocs, { ...localDocData, id: Math.random().toString() }] });
-        });
-    });
-    showToast(`${fileObjects.length} document${fileObjects.length > 1 ? "s" : ""} ajouté${fileObjects.length > 1 ? "s" : ""} !`);
+    const ajoutes = [];
+    const echecs = [];
+    for (const file of files) {
+      try {
+        ajoutes.push(await addModuleDocument(mod.id, user.id, file));
+      } catch {
+        echecs.push(file.name);
+      }
+    }
+    if (ajoutes.length) onChange({ ...mod, docs: [...currentDocs, ...ajoutes] });
+    if (echecs.length) showToast(`Échec de l'envoi : ${echecs.join(", ")}`);
+    else showToast(`${ajoutes.length} document${ajoutes.length > 1 ? "s ajoutés" : " ajouté"} !`);
   };
 
-  const removeDoc = (docId) => {
-    fetch(`${API}/modules/${mod.id}/documents/${docId}`, { method: "DELETE" }).then(() => {
+  const removeDoc = async (docId) => {
+    try {
+      await deleteModuleDocument(mod.id, docId);
       onChange({ ...mod, docs: currentDocs.filter((d) => d.id !== docId) });
       showToast("Document supprimé.");
-    });
+    } catch {
+      showToast("Impossible de supprimer le document.");
+    }
   };
 
   const openDoc = (doc) => {
@@ -205,14 +174,14 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
 
   const closeDoc = () => { setViewingDoc(null); setWorkMode(false); };
 
-  const saveEdit = (form) => {
-    fetch(`${API}/modules/${mod.id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    })
-      .then((r) => r.json())
-      .then((updated) => { onChange(updated); setShowEdit(false); showToast("Module mis à jour !"); });
+  const saveEdit = async (form) => {
+    try {
+      onChange(await updateModule(mod.id, form));
+      setShowEdit(false);
+      showToast("Module mis à jour !");
+    } catch {
+      showToast("Impossible d'enregistrer le module.");
+    }
   };
 
   const saveNotes = async () => {
@@ -221,11 +190,12 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
     try {
       await createNote({
         titre: `Notes — ${mod.name}`,
-        contenu: notes,
+        contenu: texteVersHtml(notes.trim()),
         moduleId: mod.id,
         matiere: mod.name,
         tags: "",
       });
+      setNotes("");
       showToast("Note sauvegardée dans votre page Notes !");
     } catch {
       showToast("Erreur lors de la sauvegarde.");
@@ -235,7 +205,6 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
   };
 
   if (workMode && viewingDoc) {
-    const fileUrl = `${API}/modules/${mod.id}/documents/${viewingDoc.id}/file`;
     return (
       <div className="work-mode-container">
         <div className="work-mode-header">
@@ -244,7 +213,7 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
               <X size={13} /> Fermer
             </button>
             <span className="work-mode-doc-title">{viewingDoc.name}</span>
-            <span className="work-mode-badge">MODE TRAVAIL</span>
+            <span className="work-mode-badge">Mode travail</span>
           </div>
           <div className="work-mode-header-right">
             {timerDisplay && (
@@ -258,18 +227,21 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
               onClick={handleToggleTimer}
             >
               <Timer size={13} />
-              {timerVisible ? "Masquer timer" : "Démarrer timer"}
+              {timerVisible ? "Masquer le minuteur" : "Ouvrir le minuteur"}
             </button>
           </div>
         </div>
 
         <div className="work-mode-split">
           <div className="work-mode-pdf-panel">
-            <iframe
-              src={fileUrl}
-              className="work-mode-pdf-iframe"
-              title={viewingDoc.name}
-            />
+            {documentTravail.url && (
+              <iframe src={documentTravail.url} className="work-mode-pdf-iframe" title={viewingDoc.name} />
+            )}
+            {documentTravail.error && (
+              <p className="work-mode-pdf-message">
+                Ce fichier n'est plus disponible. Supprimez-le puis ajoutez-le de nouveau.
+              </p>
+            )}
           </div>
 
           <div className="work-mode-notes-panel">
@@ -279,12 +251,15 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
                   <div
                     key={note.id}
                     className={`work-mode-tab ${selectedNote?.id === note.id ? "active" : ""}`}
-                    onClick={() => selectWorkNote(note)}
+                    onClick={() => setSelectedNote(note)}
                   >
                     <FileText size={12} />
                     <span className="work-mode-tab-title">{note.titre || "Sans titre"}</span>
                     <button
-                      onClick={(e) => { e.stopPropagation(); handleDeleteWorkNote(note.id); }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (window.confirm("Supprimer cette note ?")) handleDeleteWorkNote(note.id);
+                      }}
                       className="work-mode-tab-delete"
                       title="Supprimer"
                     >
@@ -299,27 +274,13 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
             </div>
 
             {selectedNote ? (
-              <div className="work-mode-note-content">
-                <input
-                  value={noteTitre}
-                  onChange={handleWorkNoteTitre}
-                  placeholder="Titre de la note..."
-                  className="work-mode-note-title"
-                />
-                <textarea
-                  value={noteContent}
-                  onChange={handleWorkNoteContent}
-                  placeholder="Prenez vos notes ici pendant la lecture…"
-                  className="work-mode-note-textarea"
-                />
-                <div className="work-mode-note-footer">
-                  {noteSaving ? (
-                    <><PencilLine size={12} /> Sauvegarde...</>
-                  ) : (
-                    <><CheckCircle size={12} /> Sauvegardé automatiquement</>
-                  )}
-                </div>
-              </div>
+              <NoteEditor
+                key={selectedNote.id}
+                note={selectedNote}
+                modules={[mod]}
+                onUpdate={handleUpdateWorkNote}
+                onDelete={handleDeleteWorkNote}
+              />
             ) : (
               <div className="work-mode-empty-notes">
                 <FileText size={36} />
@@ -364,7 +325,7 @@ export function ModuleDetail({ mod, onBack, onChange, showToast, refreshModule, 
             onClick={handleToggleTimer}
           >
             <Timer size={14} />
-            {timerVisible ? "Masquer timer" : "Démarrer timer"}
+            {timerVisible ? "Masquer le minuteur" : "Ouvrir le minuteur"}
           </button>
           <button className="hero-btn primary" onClick={() => setShowUpload(true)}>
             <Plus size={14} /> Ajouter un document
