@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-import { getDashboardData } from "../../api/api";
+import { getCurrentUser, getDashboardData } from "../../api/api";
 
 import HeaderDashboard from "./HeaderDashboard";
 import BannerDashboard from "./BannerDashboard";
@@ -161,9 +161,11 @@ export default function DashboardContent() {
 
   const [error, setError] = useState(null);
 
-  const user =JSON.parse(localStorage.getItem("user"));
-  if(!user) return ;
+  const [user] = useState(() => getCurrentUser());
+
   useEffect(() => {
+    if (!user?.id) return;
+
     async function chargerDonnees() {
       setLoading(true);
       setError(null);
@@ -252,7 +254,7 @@ export default function DashboardContent() {
               color="#10b981"
               subtitle={
                 stats.tasksDone +
-                " terminée(s)"
+                (stats.tasksDone > 1 ? " terminées" : " terminée")
               }
             />
 

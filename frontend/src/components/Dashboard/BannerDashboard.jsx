@@ -1,4 +1,3 @@
-import { useState, useEffect } from "react";
 import studentImg from "../../assets/studi.png";
 
 function salutation() {
@@ -19,7 +18,7 @@ export default function BannerDashboard() {
         <div className="dashboard-banner-badges">
           <div className="db-badge-item">
             <span className="db-badge-label">Niveau</span>
-            <span className="db-badge-value">{user.niveau} · {user.ecole}</span>
+            <span className="db-badge-value">{[user?.niveau, user?.ecole].filter(Boolean).join(", ") || "Non renseigné"}</span>
           </div>
           <div className="db-badge-divider" />
         </div>

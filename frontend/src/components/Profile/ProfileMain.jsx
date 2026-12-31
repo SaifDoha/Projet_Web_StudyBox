@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Camera, Edit2, RefreshCw, Trash2, Upload, X } from "lucide-react";
 import "../../Styles/Profilepage.css";
 import {
@@ -6,6 +6,7 @@ import {
   getCurrentUser,
   getUserProfile,
   logoutUser,
+  saveCurrentUser,
   updateUserProfile,
   uploadUserAvatar,
 } from "../../api/api";
@@ -32,7 +33,7 @@ export default function ProfileMain() {
     setTimeout(() => setToast({ msg: "", type: "success" }), 3000);
   };
 
-  async function fetchProfile() {
+  const fetchProfile = useCallback(async () => {
     if (!user?.id) {
       setLoading(false);
       return;
@@ -55,17 +56,17 @@ export default function ProfileMain() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [user]);
 
   useEffect(() => {
     fetchProfile();
-  }, [user?.id]);
+  }, [fetchProfile]);
 
   async function handleAvatarChange(e) {
     const file = e.target.files?.[0];
     if (!file || !user?.id) return;
     if (!file.type.startsWith("image/")) {
-      showToast("Veuillez selectionner une image valide.", "error");
+      showToast("Veuillez sélectionner une image valide.", "error");
       return;
     }
 
@@ -73,8 +74,9 @@ export default function ProfileMain() {
     try {
       const data = await uploadUserAvatar(user.id, file);
       setAvatarUrl(data.avatarUrl);
-      showToast("Photo de profil mise a jour.");
+      showToast("Photo de profil mise à jour.");
     } catch {
+      setAvatarUrl(profile?.avatarUrl || null);
       showToast("Erreur lors de l'upload.", "error");
     }
   }
@@ -89,8 +91,9 @@ export default function ProfileMain() {
       setSaving(true);
       const updated = await updateUserProfile(user.id, editForm);
       setProfile((prev) => ({ ...prev, ...updated, initials: updated.initials || getInitials(updated.name) }));
+      saveCurrentUser({ ...getCurrentUser(), nomComplet: updated.name, email: updated.email, niveau: updated.level, ecole: updated.school });
       setEditing(false);
-      showToast("Profil mis a jour.");
+      showToast("Profil mis à jour.");
     } catch {
       showToast("Erreur lors de la sauvegarde.", "error");
     } finally {
@@ -122,7 +125,7 @@ export default function ProfileMain() {
       <div className="profile-state">
         <AlertCircle />
         Impossible de charger le profil.
-        <button onClick={fetchProfile}>Reessayer</button>
+        <button onClick={fetchProfile}>Réessayer</button>
       </div>
     );
   }
@@ -159,11 +162,11 @@ export default function ProfileMain() {
       <section className="profile-details">
         <div className="profile-row">
           <span>Niveau</span>
-          <strong>{profile.level || "Non renseigne"}</strong>
+          <strong>{profile.level || "Non renseigné"}</strong>
         </div>
         <div className="profile-row">
-          <span>Etablissement</span>
-          <strong>{profile.school || "Non renseigne"}</strong>
+          <span>Établissement</span>
+          <strong>{profile.school || "Non renseigné"}</strong>
         </div>
         <div className="profile-row">
           <span>Membre depuis</span>
@@ -174,7 +177,7 @@ export default function ProfileMain() {
       <section className="profile-danger">
         <div>
           <strong>Zone de danger</strong>
-          <p>La suppression de votre compte est definitive.</p>
+          <p>La suppression de votre compte est définitive.</p>
         </div>
         <button onClick={() => { setDeleting(true); setDeleteConf(""); }}>
           <Trash2 size={15} /> Supprimer le compte
@@ -192,7 +195,7 @@ export default function ProfileMain() {
               ["Nom complet", "name", "text"],
               ["Email", "email", "email"],
               ["Niveau", "level", "text"],
-              ["Etablissement", "school", "text"],
+              ["Établissement", "school", "text"],
             ].map(([label, key, type]) => (
               <label className="profile-field" key={key}>
                 <span>{label}</span>

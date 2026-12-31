@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from "react-router-dom";
+import { getCurrentUser } from "./api/api";
 import Index from "./components/Index/Index";
 import Inscription from "./components/Auth/Inscription";
 import Connexion from "./components/Auth/Connexion";
@@ -13,6 +14,10 @@ import Revision from "./components/Revision/Revision";
 import Notes from "./components/Notes/Notes";
 import StudyTimer from "./components/Timer/StudyTimer";
  
+function PagesPrivees() {
+  return getCurrentUser() ? <Outlet /> : <Navigate to="/connexion" replace />;
+}
+
 export default function App() {
   return (
     <Router basename={import.meta.env.BASE_URL}>
@@ -24,12 +29,14 @@ export default function App() {
         <Route path="/verification-code" element={<VerificationCode />} />
         <Route path="/new-password" element={<Newpassword />} />
         
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/modules" element={<Modulepage />} />
-        <Route path="/notes" element={<Notes />} />
-        <Route path="/planner" element={<PagePlanner />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/revision" element={<Revision />} />
+        <Route element={<PagesPrivees />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/modules" element={<Modulepage />} />
+          <Route path="/notes" element={<Notes />} />
+          <Route path="/planner" element={<PagePlanner />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/revision" element={<Revision />} />
+        </Route>
         <Route path="*" element={
           <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",flexDirection:"column",gap:12}}>
             <span style={{fontSize:48}}>🔍</span>

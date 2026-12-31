@@ -16,9 +16,6 @@ export default function Connexion() {
   async function handleLogin() {
     try {
       setLoading(true);
-      await new Promise((resolve) =>
-        setTimeout(resolve, 2000)
-      );
       const response = await fetch(
         `${BASE_URL}/auth/login`,
         {
@@ -62,7 +59,7 @@ export default function Connexion() {
         }, 1000);
       }
 
-  } catch (err) {
+  } catch {
   setMessage({
             text:"Erreur serveur ou connexion",
             type: "error"

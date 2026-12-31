@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import {
   LayoutDashboard, BookOpen, Clock, FileText,
-  CalendarDays, BarChart2, Settings, Sun, Moon, LogOut, User, Timer,
+  CalendarDays, Sun, Moon, LogOut, User, Timer,
 } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
+import { logoutUser } from "../api/api";
 import "../Styles/sideBar.css";
 
 export default function SideBar() {
@@ -36,7 +37,7 @@ export default function SideBar() {
 
   const toggleDark = () => setDark(!dark);
   const handleLogout = () => {
-    localStorage.clear();
+    logoutUser();
     navigate("/connexion");
   };
 
@@ -46,7 +47,7 @@ export default function SideBar() {
   const navItems = [
     { icon: <LayoutDashboard size={18} />, label: "Dashboard",  path: "/dashboard" },
     { icon: <BookOpen size={18} />,        label: "Modules",    path: "/modules"   },
-    { icon: <Clock size={18} />,           label: "Revision",   path: "/revision"  },
+    { icon: <Clock size={18} />,           label: "Révision",   path: "/revision"  },
     { icon: <FileText size={18} />,        label: "Notes",      path: "/notes"     },
     { icon: <CalendarDays size={18} />,    label: "Planner",    path: "/planner"   },
   ];
@@ -73,10 +74,10 @@ export default function SideBar() {
         <div
           className={`sidebar-item sidebar-timer-btn${timerVisible ? " active" : ""}`}
           onClick={() => window.dispatchEvent(new Event("timer-toggle"))}
-          title={timerVisible ? "Fermer le timer" : "Ouvrir le timer"}
+          title={timerVisible ? "Fermer le minuteur" : "Ouvrir le minuteur"}
         >
           <Timer size={18} />
-          <span>Timer</span>
+          <span>Minuteur</span>
           {timerVisible && (
             <span style={{
               marginLeft: "auto",
@@ -100,7 +101,7 @@ export default function SideBar() {
 
         <div className="sidebar-item" onClick={toggleDark}>
           {dark ? <Moon size={18} /> : <Sun size={18} />}
-          <span>{dark ? "Mode Sombre" : "Mode Clair"}</span>
+          <span>{dark ? "Mode sombre" : "Mode clair"}</span>
         </div>
 
         <div className="sidebar-item logout" onClick={handleLogout}>

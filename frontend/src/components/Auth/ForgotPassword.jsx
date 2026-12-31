@@ -5,8 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Message from "./Message";
 
 export default function ForgotPassword() {
-  const currentEmail=  localStorage.getItem("email");
-  console.log("email stocke :",currentEmail);
+  const currentEmail=  localStorage.getItem("email") ?? "";
   const [email, setEmail] = useState(currentEmail);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);

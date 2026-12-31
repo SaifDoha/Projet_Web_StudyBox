@@ -14,7 +14,6 @@ const navigate=useNavigate();
  async function register(){
   try{
   setLoading(true); 
-   await new Promise((resolve) => setTimeout(resolve, 2000));
    const response=await fetch(
     `${BASE_URL}/auth/register`,{
       method:'POST',
@@ -28,12 +27,12 @@ const navigate=useNavigate();
    if(data==="ok"){
      setLoading(false);
      setMessage({text:"Compte créé avec succès !",type:"success"});
-     setTimeout(() => {navigate("/connexion");}, 2000);
+     setTimeout(() => {navigate("/connexion");}, 1000);
    }else{
     setLoading(false);
     setMessage({text:data,type:"error"});
    }
- }catch(err){
+ }catch{
       setMessage({
       text:"Erreur serveur ou connexion",
       type:"error"
