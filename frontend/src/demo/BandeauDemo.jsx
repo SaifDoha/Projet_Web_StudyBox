@@ -11,7 +11,7 @@ export default function BandeauDemo() {
 
   return (
     <div role="note" style={style}>
-      Version de démonstration : les données sont fictives et restent dans votre navigateur.
+      Version de démonstration : les données sont fictives et restent dans votre navigateur. Tout e-mail, mot de passe ou code est accepté, donc n’utilisez pas vos vrais identifiants.
       <div style={{ display: "flex", gap: 16, marginTop: 8, alignItems: "center" }}>
         <a href="https://github.com/SaifDoha/Projet_Web_StudyBox" style={{ color: "#93c5fd" }}>Voir le code</a>
         <button type="button" onClick={() => setVisible(false)}

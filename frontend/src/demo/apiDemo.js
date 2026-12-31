@@ -59,9 +59,19 @@ function profil() {
 }
 
 const routes = [
-  ["POST", /^\/auth\/login$/, ({ corps }) => ({ success: true, message: "Connexion réussie (démo)", user: { ...UTILISATEUR_DEMO, email: corps.email || UTILISATEUR_DEMO.email } })],
-  ["POST", /^\/auth\/register$/, () => ({ success: true, message: "Compte de démonstration créé" })],
-  ["POST", /^\/auth\//, () => ({ success: true, message: "Simulé en mode démo" })],
+  ["POST", /^\/auth\/login$/, ({ corps }) => {
+    if (corps.email) db.profil.email = corps.email;
+    const { name, email, level, school } = db.profil;
+    return { success: true, message: "Connexion réussie", user: { id: 1, nomComplet: name, email, niveau: level, ecole: school } };
+  }],
+  // Comme l'API NestJS, ces routes répondent par le texte brut « ok ».
+  // Le mot de passe saisi n'est jamais enregistré.
+  ["POST", /^\/auth\/register$/, ({ corps }) => {
+    if (!corps.nomComplet || !corps.email) return "Nom et e-mail obligatoires";
+    Object.assign(db.profil, { name: corps.nomComplet, email: corps.email });
+    return "ok";
+  }],
+  ["POST", /^\/auth\/(envoyer-code|renvoyer-code|verify-code|changer-password)$/, () => "ok"],
 
   ["GET", /^\/modules$/, () => db.modules.map(avecDocs)],
   ["POST", /^\/modules$/, ({ corps }) => {
@@ -135,8 +145,11 @@ const routes = [
   })],
 ];
 
+// NestJS envoie une chaîne en texte brut et le reste en JSON.
 const reponse = (corps, status = 200) =>
-  new Response(JSON.stringify(corps ?? null), { status, headers: { "Content-Type": "application/json" } });
+  typeof corps === "string"
+    ? new Response(corps, { status, headers: { "Content-Type": "text/html" } })
+    : new Response(JSON.stringify(corps ?? null), { status, headers: { "Content-Type": "application/json" } });
 
 export function installerApiDemo() {
   const fetchReel = window.fetch.bind(window);
