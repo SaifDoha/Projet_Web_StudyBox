@@ -1,0 +1,78 @@
+/* Finitions chargées après toutes les pages : lisibilité, mode sombre, petits écrans. */
+
+/* ── Lisibilité des textes secondaires ── */
+.dc-stat-subtitle, .dc-task-time, .module-card-docs, .notes-item-preview, .notes-item-date,
+.notes-editor-footer span, .cal-day-header, .timeline-date-label, .tl-hour, .task-time, .task-tag,
+.task-text--done, .doc-row-sub, .info-label, .mini-stat-lbl, .modal-field label { color: #5b6b82; }
+.cal-day--other { color: #8494a9; }
+.tl-block-label { color: #1e293b !important; font-weight: 600; }
+.tl-block--done .tl-block-label { color: #5b6b82 !important; text-decoration: line-through; }
+
+/* ── Mode sombre ── */
+html.dark .dashboard-layout, html.dark .planner-layout, html.dark .page-root,
+html.dark .revision-layout { background: #0f172a; }
+html.dark :is(.dc-stat-card, .dc-card, .profile-danger, .rev-mini-timer, .quiz-option, .task-panel, .cal-card, .timeline-card) {
+  background: #1e293b; border-color: #334155; color: #e2e8f0;
+}
+html.dark :is(.dc-stat-value, .dc-card-header, .dc-task-text, .dc-module-name, .dc-module-pct, .task-panel-title,
+  .rev-module-label, .rev-ai-status, .profile-danger p, .rev-mini-time) { color: #f1f5f9; }
+html.dark :is(.dc-stat-label, .dc-stat-subtitle, .dc-task-time, .module-card-docs, .notes-item-preview, .notes-item-date,
+  .notes-editor-footer span, .cal-day-header, .timeline-date-label, .tl-hour, .task-time, .task-tag, .task-text--done,
+  .doc-row-sub, .info-label, .mini-stat-lbl, .modal-field label, .notes-matiere-name) { color: #a9b8cc; }
+html.dark .cal-day--other { color: #64748b; }
+html.dark .tl-block-label { color: #e2e8f0 !important; }
+html.dark :is(.dc-badge, .dc-task-time, .notes-matiere-count, .task-priority--normal, .rev-module-btn, .rev-ai-regen,
+  .timer-preset, .rev-mini-btn, .hint-toggle, .session-btn, .section-action-btn, .profile-btn.light) {
+  background: #334155; border-color: #475569; color: #e2e8f0;
+}
+html.dark .task-priority--urgent { background: #5b1d24; color: #fecaca; }
+html.dark :is(.dc-progress-bar-wrap, .progress-track, .progress-bar, .rev-mini-bar) { background: #334155; }
+html.dark .notes-editor-footer { background: transparent; border-color: #334155; }
+html.dark .task-item { border-color: #334155; }
+html.dark .task-check { border-color: #64748b; }
+
+/* ── Petits écrans ── */
+@media (max-width: 900px) {
+  .page-body { flex-direction: column; align-items: stretch; padding-inline: 12px; }
+  .page-left, .task-panel { width: 100%; max-width: none; }
+  .task-panel { order: -1; position: static; }
+
+  .notes-wrapper, .notes-root { height: auto; min-height: 100vh; overflow: visible; }
+  .notes-body { flex-direction: column; height: auto; overflow: visible; padding: 12px; gap: 12px; }
+  .notes-left { width: 100%; max-width: none; height: auto; max-height: none; }
+  .notes-matieres { display: flex; flex-wrap: wrap; gap: 6px; max-height: none; }
+  .notes-matieres-label { width: 100%; }
+  .notes-matiere-item { width: auto; }
+  .notes-list { display: flex; overflow-x: auto; max-height: none; gap: 8px; padding-bottom: 8px; }
+  .notes-item { flex: 0 0 210px; }
+  .notes-editor { width: 100%; min-height: 62vh; height: auto; }
+  .notes-editor-top { flex-wrap: wrap; gap: 8px; }
+  .notes-editor-title { flex: 1 1 100%; min-width: 0; }
+  .notes-toolbar { flex-wrap: wrap; }
+  .notes-rich-editor { min-height: 240px; }
+
+  .work-mode-header { flex-wrap: wrap; gap: 8px; }
+  .work-mode-doc-title { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+@media (max-width: 900px) {
+  .notes-editor-actions { width: 100%; flex-wrap: wrap; }
+  .notes-matiere-select { flex: 1 1 160px; min-width: 0; }
+  .rev-mini-timer { max-width: 100%; margin-inline: 0; }
+  .rev-mini-bar { min-width: 40px; flex: 1 1 60px; }
+}
+html.dark .profile-danger strong { color: #fecaca; }
+html.dark .task-check--done { color: #fff; }
+
+/* Page d'un module sur téléphone */
+@media (max-width: 900px) {
+  .module-hero { height: auto; flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
+  .module-hero-actions { flex-wrap: wrap; gap: 8px; }
+  .module-hero-name { font-size: 20px; line-height: 1.25; }
+  .module-progress-bar-section { padding-inline: 16px; }
+  .module-body { display: flex; flex-direction: column; padding: 16px; gap: 16px; height: auto; overflow: visible; }
+  .module-left-column, .module-right-column { width: 100%; max-width: none; min-width: 0; height: auto; overflow: visible; }
+  .module-detail-page { height: auto; overflow: visible; }
+}
+html.dark .cal-month-title { color: #f1f5f9; background: none; -webkit-text-fill-color: currentColor; }
+html.dark .mode-btn.active, html.dark .mode-btn.active * { color: #fff; }
